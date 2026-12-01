@@ -9,48 +9,73 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root { --bg:#f7f4ee; --card:#fff; --ink:#2b2724; --mute:#8a7f76; --line:#e7dfcf; --gold:#b8a06a; --ok:#2f7d4f; --warn:#b26a00; --bad:#b3261e; }
+:root { --bg:#f6f3ed; --card:#fff; --ink:#2b2724; --mute:#8a7f76; --line:#e7dfcf; --gold:#b8a06a; --soft:#fbf8f1;
+        --ok:#2f7d4f; --okbg:#e3f2e8; --warn:#a15c00; --warnbg:#fff1d9; --bad:#b3261e; --badbg:#fbe1de; --blue:#1f5fa8; --bluebg:#e4eefa; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:Heebo, Arial, sans-serif; font-size:15px; }
 header { position:sticky; top:0; z-index:5; background:var(--ink); color:#fff; padding:10px 16px; display:flex; align-items:center; gap:12px; }
 header b { font-size:18px; letter-spacing:1px; }
 header .sp { flex:1; }
 header button { background:transparent; color:#fff; border:1px solid #ffffff55; }
-main { max-width:1100px; margin:0 auto; padding:16px; }
-button, select, input, textarea { font:inherit; }
+#live { font-size:12px; color:#bfe8cc; }
+main { max-width:1200px; margin:0 auto; padding:16px; }
+button, select, input, textarea { font:inherit; color:inherit; }
 button { cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; }
+button:disabled { opacity:.45; cursor:default; }
 button.pri { background:var(--ink); color:#fff; border-color:var(--ink); }
+button.ok { background:var(--ok); color:#fff; border-color:var(--ok); }
+button.big { padding:10px 16px; font-weight:700; }
 input, select, textarea { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff; width:100%; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
 .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
-.kpi .n { font-size:24px; font-weight:800; }
-.kpi .l { color:var(--mute); font-size:13px; }
-.tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
-.tabs button.on { background:var(--ink); color:#fff; }
-.list .it { display:grid; grid-template-columns:1fr auto; gap:4px 10px; padding:10px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
-.list .it:hover { background:#fbf8f1; }
-.list .nm { font-weight:700; }
+.sp { flex:1; }
 .sub { color:var(--mute); font-size:13px; }
-.amt { font-weight:800; }
-.pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:20px; background:#efe8d8; }
-.pill.מסרב { background:#f8dcd9; color:var(--bad); } .pill.הבטיח { background:#fff0d6; color:var(--warn); }
-.pill.שולם { background:#dcefe3; color:var(--ok); } .pill.today { background:var(--ink); color:#fff; }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-@media (max-width:760px){ .grid2 { grid-template-columns:1fr; } .list .it { grid-template-columns:1fr; } }
-table { width:100%; border-collapse:collapse; font-size:13px; }
-th, td { text-align:right; border-bottom:1px solid var(--line); padding:6px 4px; vertical-align:top; }
-th { color:var(--mute); font-weight:500; }
-.msg { white-space:pre-wrap; background:#fbf8f1; border:1px dashed var(--line); border-radius:8px; padding:10px; font-size:14px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:12px; }
+.kpi .n { font-size:24px; font-weight:800; } .kpi .l { color:var(--mute); font-size:13px; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.chips button { border-radius:20px; padding:6px 14px; }
+.chips button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+.chips .c { display:inline-block; min-width:20px; margin-inline-start:6px; padding:0 6px; border-radius:10px; background:#00000012; font-size:12px; }
+.chips button.on .c { background:#ffffff30; }
+table.list { width:100%; border-collapse:collapse; }
+table.list th { text-align:right; font-weight:500; color:var(--mute); font-size:13px; padding:8px 10px; border-bottom:1px solid var(--line); background:var(--soft); position:sticky; top:52px; }
+table.list td { padding:10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+table.list tr.r { cursor:pointer; } table.list tr.r:hover td { background:var(--soft); }
+table.list tr.flash td { animation: fl 1.6s; } @keyframes fl { from { background:#fff3c4; } to { background:transparent; } }
+.nm { font-weight:700; }
+.amt { font-weight:800; white-space:nowrap; }
+.pill { display:inline-block; font-size:12px; padding:2px 9px; border-radius:20px; background:#efe8d8; white-space:nowrap; }
+.s-חדש { background:var(--bluebg); color:var(--blue); }
+.s-מסרב { background:var(--badbg); color:var(--bad); }
+.s-הבטיח { background:var(--warnbg); color:var(--warn); }
+.s-שולם { background:var(--okbg); color:var(--ok); }
+.s-סגור { background:#eee; color:#666; }
+.dots { display:flex; gap:4px; align-items:center; }
+.dot { width:22px; height:22px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-size:11px; color:var(--mute); background:#fff; }
+.dot.done { background:var(--ok); border-color:var(--ok); color:#fff; }
+.dot.next { border-color:var(--ink); color:var(--ink); font-weight:700; }
+.next { font-weight:600; } .late { color:var(--bad); font-weight:700; } .today { color:var(--warn); font-weight:700; }
+.grid2 { display:grid; grid-template-columns:1.1fr .9fr; gap:12px; }
+@media (max-width:820px){ .grid2 { grid-template-columns:1fr; } .hide-m { display:none; } table.list th { top:0; } }
+.steps { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0 4px; }
+.step { border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; font-size:13px; background:#fff; }
+.step.done { background:var(--okbg); border-color:#bfe0c9; } .step.cur { border:2px solid var(--ink); }
+.step b { display:block; }
+.nextbox { border:2px solid var(--ink); border-radius:12px; padding:14px; background:var(--soft); }
+.msg { white-space:pre-wrap; background:#fff; border:1px dashed var(--line); border-radius:8px; padding:10px; font-size:14px; margin:8px 0; }
+details { border-top:1px solid var(--line); padding-top:8px; margin-top:8px; } summary { cursor:pointer; font-weight:600; }
+table.t { width:100%; border-collapse:collapse; font-size:13px; } table.t th, table.t td { text-align:right; border-bottom:1px solid var(--line); padding:6px 4px; vertical-align:top; } table.t th { color:var(--mute); font-weight:500; }
 .ltr { direction:ltr; unicode-bidi:embed; }
 .hide { display:none !important; }
-#toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:20px; opacity:0; transition:.2s; }
+.qa { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
+.ev { border-inline-start:3px solid var(--line); padding:2px 8px; margin:6px 0; font-size:13px; }
+#toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:20px; opacity:0; transition:.2s; z-index:9; }
 #toast.on { opacity:1; }
 .login { max-width:380px; margin:60px auto; }
 </style>
 </head>
 <body>
-<header><b>VELVETA</b><span>דסק גבייה</span><span class="sp"></span><span id="who" class="sub" style="color:#ddd"></span><button id="out" class="hide">יציאה</button></header>
+<header><b>VELVETA</b><span>דסק גבייה</span><span id="live" class="hide">● מתעדכן בזמן אמת</span><span class="sp"></span><span id="who" class="sub" style="color:#ddd"></span><button id="out" class="hide">יציאה</button></header>
 <main>
   <section id="login" class="card login hide">
     <h2 style="margin-top:0">כניסה</h2>
@@ -60,10 +85,9 @@ th { color:var(--mute); font-weight:500; }
     <p id="loginMsg" class="sub"></p>
   </section>
   <section id="denied" class="card hide"><b>אין לך הרשאה לדסק הזה.</b> <span class="sub">פנה לניר.</span></section>
-
   <section id="app" class="hide">
     <div class="kpis" id="kpis"></div>
-    <div class="tabs" id="tabs"></div>
+    <div class="chips" id="chips"></div>
     <div id="view"></div>
   </section>
 </main>
@@ -75,33 +99,58 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ils = n => "₪" + Number(n || 0).toLocaleString("he-IL", {minimumFractionDigits:2, maximumFractionDigits:2});
-const d2 = s => s ? new Date(s).toLocaleDateString("he-IL", {timeZone:"Asia/Jerusalem"}) : "";
-const todayIL = () => new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Jerusalem"});
+const tz = {timeZone:"Asia/Jerusalem"};
+const d2 = s => s ? new Date(s.length === 10 ? s + "T12:00:00" : s).toLocaleDateString("he-IL", tz) : "";
+const dt2 = s => s ? new Date(s).toLocaleString("he-IL", {...tz, day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "";
+const dayIL = d => new Date(d).toLocaleDateString("en-CA", tz);
+const TODAY = () => dayIL(Date.now());
+const addDays = (iso, n) => { const d = new Date(iso); d.setDate(d.getDate() + n); return dayIL(d); };
 const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); setTimeout(() => e.classList.remove("on"), 1800); };
 const STATUSES = ["חדש","נשלחה הודעה","בתהליך","מסרב","הבטיח לשלם","בוצע – ממתין לאימות","נשלח מכתב התראה","סגור"];
-let ME = null, CASES = [], TAB = "today", Q = "", ADMIN_AS_AGENT = false;
+const DONE = ["סגור","שולם – אומת"];
+let ME = null, CASES = [], CHIP = "today", Q = "", OPEN = null, ADMIN_VIEW = false;
 
-// ---------- messages (the sequence) ----------
+// ---------- the sequence ----------
 const first = c => (c.name || "").trim().split(/\s+/)[0] || "";
-const male = c => c.gender === "m";
-const T = (c, f, m) => male(c) ? m : f;
+const T = (c, f, m) => c.gender === "m" ? m : f;
 const orders = c => [...new Set((c.items || []).filter(i => !i.close && i.order).map(i => i.order))].join(", ");
+const due = c => Number(c.total) - Number(c.paid_amount || 0);
 const link = c => c.payment_link || "(הקישור ייווצר בקרוב)";
-const MSGS = [
-  ["יום 0 · פנייה ראשונה", c => `שלום ${first(c)}, כאן מחלקת הגבייה של Velveta.
-ראינו שההזמנה שלך (${orders(c)}) נשלחה ${T(c,"אלייך","אליך")} ונמסרה, ושהחיוב בוטל מול חברת האשראי בסך ${ils(c.total)}.
+const STEPS = {
+  first:    { n: 1, t: "פנייה ראשונה", msg: c => `שלום ${first(c)}, כאן מחלקת הגבייה של Velveta.
+ראינו שההזמנה שלך (${orders(c)}) נשלחה ${T(c,"אלייך","אליך")} ונמסרה, ושהחיוב בוטל מול חברת האשראי בסך ${ils(due(c))}.
 כדי להסדיר את זה, הנה קישור מאובטח לתשלום:
 ${link(c)}
-אם לדעתך נפלה טעות, ${T(c,"כתבי","כתוב")} לי כאן ונבדוק.`],
-  ["יום 3 · תזכורת", c => `היי ${first(c)}, ${T(c,"רציתי לוודא שראית","רציתי לוודא שראית")} את ההודעה הקודמת לגבי החוב בסך ${ils(c.total)} על הזמנה ${orders(c)}.
+אם לדעתך נפלה טעות, ${T(c,"כתבי","כתוב")} לי כאן ונבדוק.` },
+  reminder: { n: 2, t: "תזכורת", msg: c => `היי ${first(c)}, רציתי לוודא שראית את ההודעה הקודמת לגבי החוב בסך ${ils(due(c))} על הזמנה ${orders(c)}.
 קישור לתשלום: ${link(c)}
-אם יש שאלה או טענה, אני כאן.`],
-  ["יום 8 · מכתב התראה", c => `${first(c)}, מצורף מכתב התראה רשמי בנוגע לחוב בסך ${ils(c.total)}.
-המועד לתשלום מופיע במכתב. קישור לתשלום: ${link(c)}`],
-  ["11 ימים אחרי המכתב · תזכורת אחרונה", c => `${first(c)}, זו תזכורת אחרונה לפני שהתיק עובר לטיפול משפטי. החוב בסך ${ils(c.total)} עדיין פתוח.
-קישור לתשלום: ${link(c)}`],
-  ["אחרי סירוב · שאלה על הסיבה", c => `${first(c)}, ${T(c,"אשמח להבין","אשמח להבין")} מה קרה. למה בוטל החיוב מול חברת האשראי? המוצר לא ${T(c,"הגיע אלייך","הגיע אליך")}, לא עבד, או שהייתה בעיה אחרת? ככה אוכל לבדוק את זה.`],
-];
+אם יש שאלה או טענה, אני כאן.` },
+  letter:   { n: 3, t: "מכתב התראה", msg: c => `${first(c)}, מצורף מכתב התראה רשמי בנוגע לחוב בסך ${ils(due(c))}.
+המועד לתשלום מופיע במכתב. קישור לתשלום: ${link(c)}` },
+  final:    { n: 4, t: "תזכורת אחרונה", msg: c => `${first(c)}, זו תזכורת אחרונה לפני שהתיק עובר לטיפול משפטי. החוב בסך ${ils(due(c))} עדיין פתוח.
+קישור לתשלום: ${link(c)}` },
+};
+const ASK_REASON = c => `${first(c)}, אשמח להבין מה קרה. למה בוטל החיוב מול חברת האשראי? המוצר לא ${T(c,"הגיע אלייך","הגיע אליך")}, לא עבד, או שהייתה בעיה אחרת? ככה אוכל לבדוק את זה.`;
+
+// What to do next and when (one place, used by the list and the case card).
+function nextAction(c) {
+  const t = TODAY();
+  if (c.status === "שולם – אומת") return { label: "שולם ✓", when: null };
+  if (c.status === "סגור") return { label: "סגור", when: null };
+  if (c.status === "בוצע – ממתין לאימות") return { label: "ממתין לאימות התשלום (אוטומטי)", when: null };
+  if (c.status === "הבטיח לשלם" && c.promise_date) return { label: "לבדוק אם שילמה", when: c.promise_date, step: c.promise_date <= t ? "reminder" : null };
+  if (!c.first_sent_at) return { label: "לשלוח פנייה ראשונה", when: t, step: "first" };
+  if (c.status === "מסרב" && !c.letter_sent_at) return { label: "לשלוח מכתב התראה", when: t, step: "letter" };
+  if (!c.reminder_sent_at && !c.letter_sent_at) return { label: "לשלוח תזכורת", when: addDays(c.first_sent_at, 3), step: "reminder" };
+  if (!c.letter_sent_at) return { label: "לשלוח מכתב התראה", when: addDays(c.first_sent_at, 8), step: "letter" };
+  if (!c.final_sent_at) return { label: "לשלוח תזכורת אחרונה", when: addDays(c.letter_sent_at, 11), step: "final" };
+  return { label: "לסגור / להעביר לניר", when: addDays(c.letter_sent_at, 14) };
+}
+const isDue = c => { const a = nextAction(c); return a.when && a.when <= TODAY(); };
+const whenTxt = a => !a.when ? "" : a.when < TODAY() ? `<span class="late">באיחור · ${d2(a.when)}</span>` : a.when === TODAY() ? `<span class="today">היום</span>` : `<span class="sub">${d2(a.when)}</span>`;
+const pill = s => `<span class="pill s-${esc((s || "").split(" ")[0])}">${esc(s)}</span>`;
+const dots = c => { const a = nextAction(c); return `<div class="dots">${Object.entries(STEPS).map(([k,s]) =>
+  `<span class="dot ${c[k + "_sent_at"] ? "done" : a.step === k ? "next" : ""}" title="${s.t}${c[k + "_sent_at"] ? " · " + dt2(c[k + "_sent_at"]) : ""}">${c[k + "_sent_at"] ? "✓" : s.n}</span>`).join("")}</div>`; };
 
 // ---------- auth ----------
 async function boot() {
@@ -115,128 +164,184 @@ async function boot() {
   ME = { email, ...acc };
   $("#who").textContent = (acc.name || email) + (acc.role === "admin" ? " · מנהל" : "");
   $("#app").classList.remove("hide");
-  await load();
+  await load(); live();
 }
 $("#send").onclick = async () => {
-  const email = $("#email").value.trim();
-  if (!email) return;
+  const email = $("#email").value.trim(); if (!email) return;
   const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
-  $("#loginMsg").textContent = error ? "לא ניתן לשלוח קישור למייל הזה." : "נשלח. פתחו את המייל ולחצו על הקישור.";
+  $("#loginMsg").textContent = error ? (error.status === 429 ? "נשלחו יותר מדי קישורים. נסו שוב בעוד שעה." : "לא ניתן לשלוח קישור למייל הזה.") : "נשלח. פתחו את המייל ולחצו על הקישור.";
 };
 $("#out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 let BOOTED = false;
 sb.auth.onAuthStateChange((ev, session) => {
-  // Fires on page load too (session restore / magic-link hash): boot once, never reload (reloading here loops forever).
-  if (session && !BOOTED) { BOOTED = true; setTimeout(boot, 0); }
-  if (!session && ev !== "INITIAL_SESSION") { BOOTED = false; }
-  if (!session && ev === "INITIAL_SESSION") { BOOTED = true; setTimeout(boot, 0); }
+  // Fires on load too. Boot once; never reload here (it loops).
+  if (!BOOTED && (session || ev === "INITIAL_SESSION")) { BOOTED = true; setTimeout(boot, 0); }
 });
 
-// ---------- data ----------
+// ---------- data + live ----------
 async function load() {
   const { data, error } = await sb.from("coll_cases").select("*").eq("removed", false).order("total", { ascending: false });
   if (error) { toast("שגיאה בטעינה"); return; }
-  CASES = data; render();
+  CASES = data; route();
 }
-const isAdmin = () => ME.role === "admin" && !ADMIN_AS_AGENT;
-const dueToday = c => {
-  const t = todayIL();
-  if (["סגור","שולם – אומת"].includes(c.status)) return false;
-  if (c.status === "חדש") return true;
-  if (c.promise_date && c.promise_date <= t) return true;
-  const last = c.last_action_at ? c.last_action_at.slice(0,10) : null;
-  const days = last ? (new Date(t) - new Date(last)) / 864e5 : 99;
-  if (c.status === "נשלחה הודעה" && days >= 3) return true;
-  if (c.status === "מסרב" && !c.letter_date) return true;
-  if (c.status === "נשלח מכתב התראה" && days >= 11) return true;
-  return false;
-};
+function live() {
+  sb.channel("desk").on("postgres_changes", { event: "*", schema: "public", table: "coll_cases" }, p => {
+    const row = p.new; if (!row || !row.phone) return;
+    const i = CASES.findIndex(c => c.phone === row.phone);
+    if (row.removed) { if (i >= 0) CASES.splice(i, 1); } else if (i >= 0) CASES[i] = row; else CASES.push(row);
+    if (OPEN === row.phone) { if (!document.activeElement || !["TEXTAREA","INPUT","SELECT"].includes(document.activeElement.tagName)) openCase(row.phone, true); }
+    else if (!OPEN) { route(); const tr = document.querySelector(`tr[data-p="${row.phone}"]`); if (tr) tr.classList.add("flash"); }
+    kpis();
+  }).on("postgres_changes", { event: "INSERT", schema: "public", table: "coll_events" }, p => {
+    if (OPEN === p.new.phone) loadEvents(p.new.phone);
+  }).subscribe(s => $("#live").classList.toggle("hide", s !== "SUBSCRIBED"));
+}
+const route = () => { kpis(); chips(); if (ADMIN_VIEW) renderAdmin(); else if (OPEN) openCase(OPEN, true); else renderList(); };
 
-function render() {
-  const open = CASES.filter(c => !["סגור","שולם – אומת"].includes(c.status));
+function kpis() {
+  const open = CASES.filter(c => !DONE.includes(c.status));
   const paid = CASES.reduce((s, c) => s + Number(c.paid_amount || 0), 0);
-  $("#kpis").innerHTML = [
-    ["תיקים פתוחים", open.length], ["סכום פתוח", ils(open.reduce((s,c)=>s+Number(c.total)-Number(c.paid_amount||0),0))],
-    ["לטפל היום", CASES.filter(dueToday).length], ["נגבה עד היום", ils(paid)],
-  ].map(([l,n]) => `<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
-  const tabs = [["today","לטפל היום"],["all","כל התיקים"],...STATUSES.map(s=>[s,s]),["שולם – אומת","שולם"]];
-  if (ME.role === "admin") tabs.push(["admin", ADMIN_AS_AGENT ? "חזרה למסך מנהל" : "מסך מנהל"]);
-  $("#tabs").innerHTML = tabs.map(([k,l]) => `<button data-t="${esc(k)}" class="${TAB===k?"on":""}">${esc(l)}</button>`).join("");
-  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.t; if (TAB === "admin" && ADMIN_AS_AGENT) { ADMIN_AS_AGENT = false; } render(); });
-  if (TAB === "admin" && isAdmin()) return renderAdmin();
-  let list = TAB === "today" ? CASES.filter(dueToday) : TAB === "all" ? CASES : CASES.filter(c => c.status === TAB);
-  if (Q) list = list.filter(c => [c.name, c.phone, c.email, orders(c)].join(" ").toLowerCase().includes(Q.toLowerCase()));
-  $("#view").innerHTML = `<div class="card"><input id="q" placeholder="חיפוש: שם, טלפון, מייל או מספר הזמנה" value="${esc(Q)}"></div>
-    <div class="card list" style="padding:0">${list.map(c => `<div class="it" data-p="${esc(c.phone)}">
-      <div><span class="nm">${esc(c.name || "ללא שם")}</span> ${c.fraud ? '<span class="pill">טענת הונאה</span>' : ""} ${dueToday(c) ? '<span class="pill today">היום</span>' : ""}
-      <div class="sub">${esc("0" + c.phone.slice(3))} · ${esc(orders(c))}${c.promise_date ? " · הבטחה: " + d2(c.promise_date) : ""}</div></div>
-      <div style="text-align:left"><div class="amt">${ils(c.total)}</div><span class="pill ${esc(c.status.split(" ")[0])}">${esc(c.status)}</span></div></div>`).join("") || '<div class="it sub">אין תיקים כאן.</div>'}</div>`;
-  const q = $("#q"); q.oninput = () => { Q = q.value; const pos = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
-  $("#view").querySelectorAll(".it[data-p]").forEach(e => e.onclick = () => openCase(e.dataset.p));
+  const sentToday = CASES.filter(c => c.last_action_at && dayIL(c.last_action_at) === TODAY()).length;
+  $("#kpis").innerHTML = [["לטפל היום", CASES.filter(isDue).length], ["טופלו היום", sentToday], ["תיקים פתוחים", open.length],
+    ["סכום פתוח", ils(open.reduce((s,c) => s + due(c), 0))], ["נגבה עד היום", ils(paid)]]
+    .map(([l,n]) => `<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+}
+const CHIPS = [
+  ["today", "לטפל היום", c => isDue(c)],
+  ["new", "עוד לא פנינו", c => !c.first_sent_at && !DONE.includes(c.status)],
+  ["wait", "ממתינים לתשובה", c => c.first_sent_at && !isDue(c) && !DONE.includes(c.status) && !["מסרב","הבטיח לשלם"].includes(c.status)],
+  ["refuse", "מסרבים", c => c.status === "מסרב"],
+  ["promise", "הבטיחו לשלם", c => c.status === "הבטיח לשלם"],
+  ["paid", "שילמו", c => c.status === "שולם – אומת" || c.status === "בוצע – ממתין לאימות"],
+  ["closed", "סגורים", c => c.status === "סגור"],
+  ["all", "הכול", c => true],
+];
+function chips() {
+  $("#chips").innerHTML = CHIPS.map(([k,l,f]) => `<button data-c="${k}" class="${!ADMIN_VIEW && CHIP===k?"on":""}">${l}<span class="c">${CASES.filter(f).length}</span></button>`).join("")
+    + (ME.role === "admin" ? `<span class="sp"></span><button data-c="admin" class="${ADMIN_VIEW?"on":""}">מסך מנהל</button>` : "");
+  $("#chips").querySelectorAll("button").forEach(b => b.onclick = () => { OPEN = null; ADMIN_VIEW = b.dataset.c === "admin"; if (!ADMIN_VIEW) CHIP = b.dataset.c; route(); });
 }
 
-async function openCase(phone) {
-  const c = CASES.find(x => x.phone === phone);
+function renderList() {
+  const f = CHIPS.find(c => c[0] === CHIP)[2];
+  let list = CASES.filter(f);
+  if (Q) list = list.filter(c => [c.name, c.phone, "0" + c.phone.slice(3), c.email, orders(c)].join(" ").toLowerCase().includes(Q.toLowerCase()));
+  list.sort((a, b) => (nextAction(a).when || "9") .localeCompare(nextAction(b).when || "9") || due(b) - due(a));
+  $("#view").innerHTML = `<div class="card" style="padding:10px"><input id="q" placeholder="חיפוש: שם, טלפון, מייל או מספר הזמנה" value="${esc(Q)}"></div>
+  <div class="card" style="padding:0;overflow:hidden"><table class="list"><thead><tr><th>לקוח</th><th>סכום</th><th class="hide-m">שלבים</th><th>סטטוס</th><th>הפעולה הבאה</th></tr></thead><tbody>
+  ${list.map(c => { const a = nextAction(c); return `<tr class="r" data-p="${esc(c.phone)}">
+    <td><div class="nm">${esc(c.name || "ללא שם")}</div><div class="sub">${esc("0" + c.phone.slice(3))} · ${esc(orders(c))}</div></td>
+    <td class="amt">${ils(due(c))}</td><td class="hide-m">${dots(c)}</td><td>${pill(c.status)}${c.fraud ? ' <span class="pill">הונאה</span>' : ""}</td>
+    <td><div class="next">${esc(a.label)}</div>${whenTxt(a)}</td></tr>`; }).join("") || '<tr><td colspan="5" class="sub" style="padding:20px">אין כאן תיקים כרגע.</td></tr>'}
+  </tbody></table></div>`;
+  const q = $("#q"); q.oninput = () => { Q = q.value; const p = q.selectionStart; renderList(); const n = $("#q"); n.focus(); n.setSelectionRange(p, p); };
+  $("#view").querySelectorAll("tr[data-p]").forEach(e => e.onclick = () => openCase(e.dataset.p));
+}
+
+async function loadEvents(phone) {
   const { data: ev } = await sb.from("coll_events").select("*").eq("phone", phone).order("at", { ascending: false });
-  const items = (c.items || []).filter(i => !i.close);
-  $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><button id="back">→ חזרה לרשימה</button></div>
-  <div class="grid2">
-   <div>
-    <div class="card"><div class="row"><h2 style="margin:0">${esc(c.name)}</h2><span class="pill ${esc(c.status.split(" ")[0])}">${esc(c.status)}</span>${c.fraud ? '<span class="pill">טענת הונאה</span>' : ""}</div>
-      <div class="sub" style="margin-top:6px">טלפון: <span class="ltr">${esc("0" + c.phone.slice(3))}</span> · מייל: <span class="ltr">${esc(c.email)}</span><br>כתובת: ${esc(c.address)}</div>
-      <div style="font-size:26px;font-weight:800;margin-top:8px">${ils(c.total)}${Number(c.paid_amount) ? ` <span class="sub">שולם ${ils(c.paid_amount)}</span>` : ""}</div>
-      <div class="row" style="margin-top:8px">
-        <button class="pri" id="cpLink" ${c.payment_link ? "" : "disabled"}>העתק קישור תשלום</button>
-        <button id="dlLetter" ${c.letter_path ? "" : "disabled"}>הורד מכתב התראה${c.letter_date ? " (" + d2(c.letter_date) + ")" : ""}</button>
-      </div></div>
-    <div class="card"><b>ההזמנות שהוכחשו</b><table><tr><th>הזמנה</th><th>מוצרים</th><th>חיוב</th><th>משלוח</th><th>הכחשה</th><th>סכום</th></tr>
-      ${items.map(i => `<tr><td>${esc(i.order)}</td><td>${esc(i.products)}</td><td>${d2(i.charge_day)}<div class="sub">${i.charge_no >= 2 ? "חיוב מנוי " + i.charge_no : "רכישה"}</div></td><td class="ltr">${esc(i.tracking)}<div class="sub">${esc(i.shipped)}</div></td><td>${d2(i.dispute_day)}<div class="sub">${esc(i.claim)}</div></td><td>${ils(i.amount)}</td></tr>`).join("")}</table></div>
-    <div class="card"><b>היסטוריה</b>${(ev || []).map(e => `<div class="sub" style="margin-top:6px">${new Date(e.at).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem"})} · ${esc(e.actor || "מערכת")} · <b>${esc(e.status)}</b> ${esc(e.note || "")}</div>`).join("") || '<div class="sub">אין עדיין פעולות.</div>'}</div>
-   </div>
-   <div>
-    <div class="card"><b>עדכון התיק</b>
-      <label class="sub">סטטוס</label><select id="st">${STATUSES.map(s => `<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select>
-      <div id="reasonBox" class="${c.status==="מסרב"?"":"hide"}"><label class="sub">למה מסרבת? מה קרה, כמה, איך</label><textarea id="reason" rows="3">${esc(c.refusal_reason || "")}</textarea></div>
-      <div id="promBox" class="${c.status==="הבטיח לשלם"?"":"hide"}"><label class="sub">תאריך שהבטיחה לשלם</label><input id="prom" type="date" value="${esc(c.promise_date || "")}"></div>
-      <label class="sub">הערה</label><textarea id="note" rows="2" placeholder="מה נאמר בשיחה / בהודעה"></textarea>
-      <label class="row sub" style="margin-top:6px"><input type="checkbox" id="askL" style="width:auto"> לבקש מכתב התראה מעודכן</label>
-      <div class="row" style="margin-top:10px"><button class="pri" id="save">שמירה</button></div></div>
-    <div class="card"><b>הודעות מוכנות</b><div class="sub">מעתיקים ושולחים מדונדי. אחרי השליחה מעדכנים סטטוס.</div>
-      ${MSGS.map(([t,f],k) => `<div style="margin-top:10px"><div class="row"><b style="font-size:14px">${esc(t)}</b><span style="flex:1"></span><button data-m="${k}">העתק</button></div><div class="msg">${esc(f(c))}</div></div>`).join("")}</div>
-   </div></div>`;
-  $("#back").onclick = render;
-  $("#st").onchange = () => { $("#reasonBox").classList.toggle("hide", $("#st").value !== "מסרב"); $("#promBox").classList.toggle("hide", $("#st").value !== "הבטיח לשלם"); };
-  $("#cpLink").onclick = () => { navigator.clipboard.writeText(c.payment_link); toast("הקישור הועתק"); };
-  $("#dlLetter").onclick = async () => {
-    const { data, error } = await sb.storage.from("coll-letters").createSignedUrl(c.letter_path, 300);
-    if (error) return toast("לא ניתן להוריד"); window.open(data.signedUrl, "_blank");
-  };
-  $("#view").querySelectorAll("button[data-m]").forEach(b => b.onclick = () => { navigator.clipboard.writeText(MSGS[b.dataset.m][1](c)); toast("ההודעה הועתקה"); });
-  $("#save").onclick = async () => {
-    const st = $("#st").value;
-    if (st === "מסרב" && !$("#reason").value.trim()) return toast("כתוב למה היא מסרבת");
-    if (st === "הבטיח לשלם" && !$("#prom").value) return toast("בחר תאריך הבטחה");
-    const { error } = await sb.rpc("coll_set_status", { p_phone: c.phone, p_status: st, p_note: $("#note").value.trim() || null,
-      p_promise: st === "הבטיח לשלם" ? $("#prom").value : null, p_reason: st === "מסרב" ? $("#reason").value.trim() : null, p_ask_letter: $("#askL").checked });
+  const box = $("#events"); if (!box) return;
+  box.innerHTML = (ev || []).map(e => `<div class="ev"><b>${esc(e.status || "")}</b> · ${esc(e.note || "")}<div class="sub">${dt2(e.at)} · ${esc(e.actor || "מערכת")}</div></div>`).join("") || '<div class="sub">אין עדיין פעולות.</div>';
+}
+
+function openCase(phone, keepScroll) {
+  const c = CASES.find(x => x.phone === phone); if (!c) { OPEN = null; return renderList(); }
+  OPEN = phone;
+  const a = nextAction(c), items = (c.items || []).filter(i => !i.close);
+  const nextStep = a.step ? STEPS[a.step] : null;
+  $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><button id="back">→ חזרה לרשימה</button><span class="sp"></span><span class="sub">התיק מתעדכן לבד כשמשהו משתנה</span></div>
+  <div class="grid2"><div>
+    <div class="card">
+      <div class="row"><h2 style="margin:0">${esc(c.name)}</h2>${pill(c.status)}${c.fraud ? '<span class="pill">טענת הונאה</span>' : ""}<span class="sp"></span><span style="font-size:24px;font-weight:800">${ils(due(c))}</span></div>
+      <div class="sub" style="margin-top:4px">טלפון: <span class="ltr">${esc("0" + c.phone.slice(3))}</span> · <span class="ltr">${esc(c.email)}</span> · ${esc(c.address)}</div>
+      <div class="steps">${Object.entries(STEPS).map(([k,s]) => `<div class="step ${c[k+"_sent_at"] ? "done" : a.step === k ? "cur" : ""}"><b>${s.n}. ${s.t}</b>${c[k+"_sent_at"] ? "✓ " + dt2(c[k+"_sent_at"]) : a.step === k ? (a.when <= TODAY() ? "עכשיו" : d2(a.when)) : "—"}</div>`).join("")}</div>
+    </div>
+    <div class="card nextbox">
+      <div class="row"><b style="font-size:17px">הפעולה הבאה: ${esc(a.label)}</b><span class="sp"></span>${whenTxt(a)}</div>
+      ${nextStep ? `<div class="msg" id="nextMsg">${esc(nextStep.msg(c))}</div>
+      <div class="row">
+        <button class="pri big" id="copyNext">1 · העתק הודעה</button>
+        ${a.step === "letter" ? `<button class="big" id="dlLetter2" ${c.letter_path ? "" : "disabled"}>2 · הורד מכתב (PDF)</button>` : ""}
+        <button class="ok big" id="markNext">${a.step === "letter" ? "3" : "2"} · ✓ שלחתי</button>
+      </div><div class="sub" style="margin-top:6px">מעתיקים, שולחים מדונדי${a.step === "letter" ? " עם המכתב" : ""}, ולוחצים "שלחתי". הסטטוס והשלב הבא מתעדכנים לבד.</div>`
+      : `<div class="sub" style="margin-top:6px">${a.when && a.when > TODAY() ? "אין מה לשלוח עד " + d2(a.when) + "." : ""}</div>`}
+    </div>
+    <div class="card"><b>הלקוחה ענתה?</b>
+      <div class="qa" style="margin-top:8px">
+        <button data-qa="מסרב">מסרבת לשלם</button><button data-qa="הבטיח לשלם">הבטיחה לשלם</button>
+        <button data-qa="בוצע – ממתין לאימות">אומרת ששילמה</button><button data-qa="בתהליך">מדברים / בבירור</button>
+      </div>
+      <div id="qaForm" class="hide" style="margin-top:10px">
+        <div id="fReason" class="hide"><label class="sub">למה היא מסרבת? מה קרה, כמה, איך</label><textarea id="reason" rows="3">${esc(c.refusal_reason || "")}</textarea>
+          <button class="hide" id="askWhy" style="margin-top:6px">העתק שאלה "למה בוטל החיוב?"</button></div>
+        <div id="fProm" class="hide"><label class="sub">עד מתי הבטיחה לשלם</label><input id="prom" type="date" value="${esc(c.promise_date || "")}"></div>
+        <label class="sub">הערה (מה נאמר)</label><textarea id="note" rows="2"></textarea>
+        <div class="row" style="margin-top:8px"><button class="pri" id="saveQa">שמירה</button><button id="cancelQa">ביטול</button></div>
+      </div>
+      <details><summary>עוד פעולות</summary>
+        <div class="row" style="margin-top:8px">
+          <button id="cpLink" ${c.payment_link ? "" : "disabled"}>העתק קישור תשלום</button>
+          <button id="dlLetter" ${c.letter_path ? "" : "disabled"}>הורד מכתב${c.letter_date ? " (" + d2(c.letter_date) + ")" : ""}</button>
+          <button data-qa="סגור">סגירת התיק</button>
+        </div>
+        <div style="margin-top:8px">${Object.entries(STEPS).map(([k,s]) => `<details><summary>${s.n}. ${s.t}${c[k+"_sent_at"] ? " ✓" : ""}</summary><div class="msg">${esc(s.msg(c))}</div>
+          <div class="row"><button data-copy="${k}">העתק</button><button data-mark="${k}">סמן כנשלח</button></div></details>`).join("")}</div>
+      </details>
+    </div>
+  </div><div>
+    <div class="card"><b>ההזמנות שהוכחשו</b><table class="t"><tr><th>הזמנה</th><th>מוצרים</th><th>חיוב</th><th>משלוח</th><th>הכחשה</th><th>סכום</th></tr>
+      ${items.map(i => `<tr><td>${esc(i.order)}</td><td>${esc(i.products)}</td><td>${d2(i.charge_day)}<div class="sub">${i.charge_no >= 2 ? "חיוב מנוי " + i.charge_no : "רכישה"}</div></td><td class="ltr">${esc(i.tracking)}<div class="sub">${esc(i.shipped)}</div></td><td>${d2(i.dispute_day)}<div class="sub">${esc(i.claim)}</div></td><td>${ils(i.amount)}</td></tr>`).join("")}</table>
+      ${c.refusal_reason ? `<div style="margin-top:8px"><b>סיבת הסירוב:</b> ${esc(c.refusal_reason)}</div>` : ""}
+      ${c.promise_date ? `<div style="margin-top:4px"><b>הבטיחה לשלם עד:</b> ${d2(c.promise_date)}</div>` : ""}</div>
+    <div class="card"><b>היסטוריה</b><div id="events" class="sub">טוען…</div></div>
+  </div></div>`;
+  loadEvents(phone);
+  const copy = t => { navigator.clipboard.writeText(t); toast("הועתק"); };
+  const mark = async step => { const { error } = await sb.rpc("coll_mark_sent", { p_phone: c.phone, p_step: step }); if (error) return toast("שגיאה: " + error.message); toast("נרשם ✓"); };
+  const letterDl = async () => { const { data, error } = await sb.storage.from("coll-letters").createSignedUrl(c.letter_path, 300); if (error) return toast("לא ניתן להוריד"); window.open(data.signedUrl, "_blank"); };
+  $("#back").onclick = () => { OPEN = null; renderList(); };
+  if (nextStep) { $("#copyNext").onclick = () => copy(nextStep.msg(c)); $("#markNext").onclick = () => mark(a.step); }
+  if ($("#dlLetter2")) $("#dlLetter2").onclick = letterDl;
+  $("#dlLetter").onclick = letterDl;
+  $("#cpLink").onclick = () => copy(c.payment_link);
+  $("#view").querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(STEPS[b.dataset.copy].msg(c)));
+  $("#view").querySelectorAll("[data-mark]").forEach(b => b.onclick = () => mark(b.dataset.mark));
+  let QA = null;
+  $("#view").querySelectorAll("[data-qa]").forEach(b => b.onclick = () => {
+    QA = b.dataset.qa; $("#qaForm").classList.remove("hide");
+    $("#fReason").classList.toggle("hide", QA !== "מסרב"); $("#askWhy").classList.toggle("hide", QA !== "מסרב");
+    $("#fProm").classList.toggle("hide", QA !== "הבטיח לשלם"); $("#note").focus();
+  });
+  $("#askWhy").onclick = async () => { copy(ASK_REASON(c)); await sb.rpc("coll_mark_sent", { p_phone: c.phone, p_step: "reason" }); };
+  $("#cancelQa").onclick = () => { QA = null; $("#qaForm").classList.add("hide"); };
+  $("#saveQa").onclick = async () => {
+    if (QA === "מסרב" && !$("#reason").value.trim()) return toast("כתוב למה היא מסרבת");
+    if (QA === "הבטיח לשלם" && !$("#prom").value) return toast("בחר תאריך");
+    const { error } = await sb.rpc("coll_set_status", { p_phone: c.phone, p_status: QA, p_note: $("#note").value.trim() || null,
+      p_promise: QA === "הבטיח לשלם" ? $("#prom").value : null, p_reason: QA === "מסרב" ? $("#reason").value.trim() : null, p_ask_letter: false });
     if (error) return toast("שגיאה: " + error.message);
-    toast("נשמר"); await load(); openCase(c.phone);
+    toast("נשמר ✓"); document.activeElement.blur();
   };
-  scrollTo(0, 0);
+  if (!keepScroll) scrollTo(0, 0);
 }
 
 async function renderAdmin() {
-  const [{ data: pay }, { data: payments }] = await Promise.all([
+  const [{ data: pay }, { data: payments }, { data: ev }] = await Promise.all([
     sb.from("coll_payroll").select("*").order("month", { ascending: false }),
-    sb.from("coll_payments").select("*").order("paid_at", { ascending: false }).limit(50)]);
-  const stuck = CASES.filter(c => c.status === "מסרב" || (c.promise_date && c.promise_date < todayIL() && c.status === "הבטיח לשלם"));
-  $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><button id="asAgent">מצב עובד (לראות כמו עמית)</button></div>
-  <div class="card"><b>עמלות לפי חודש</b><table><tr><th>חודש</th><th>תשלומים</th><th>נגבה</th><th>עמלה (20%)</th><th>מועד תשלום</th><th>שולם לעובד</th><th></th></tr>
+    sb.from("coll_payments").select("*").order("paid_at", { ascending: false }).limit(50),
+    sb.from("coll_events").select("*").order("at", { ascending: false }).limit(40)]);
+  const name = p => (CASES.find(c => c.phone === p) || {}).name || p;
+  const stuck = CASES.filter(c => c.status === "מסרב" || (c.status === "הבטיח לשלם" && c.promise_date && c.promise_date < TODAY()) || (nextAction(c).when && nextAction(c).when < addDays(TODAY(), -2)));
+  $("#view").innerHTML = `<div class="grid2"><div>
+  <div class="card"><b>עמלות לפי חודש</b><table class="t"><tr><th>חודש</th><th>תשלומים</th><th>נגבה</th><th>עמלה 20%</th><th>מועד תשלום</th><th>שולם לעובד</th><th></th></tr>
    ${(pay || []).map(p => `<tr><td>${esc(p.month)}</td><td>${p.payments}</td><td>${ils(p.collected)}</td><td>${ils(p.commission)}</td><td>${d2(p.pay_day)}</td><td>${p.paid_at ? d2(p.paid_at) : "—"}</td><td>${p.paid_at ? "" : `<button data-mo="${esc(p.month)}">סמן כשולם</button>`}</td></tr>`).join("") || '<tr><td colspan="7" class="sub">אין עדיין תשלומים.</td></tr>'}</table></div>
-  <div class="card"><b>תשלומים אחרונים</b><table><tr><th>תאריך</th><th>טלפון</th><th>סכום</th><th>עמלה</th><th>הערה</th></tr>
-   ${(payments || []).map(p => `<tr><td>${d2(p.paid_at)}</td><td class="ltr">${esc(p.phone)}</td><td>${ils(p.amount)}</td><td>${ils(p.commission)}</td><td>${p.refunded ? "הוחזר / קוזז" : p.commissionable ? "" : "בלי עמלה"}</td></tr>`).join("") || '<tr><td colspan="5" class="sub">—</td></tr>'}</table></div>
-  <div class="card"><b>דורשים תשומת לב</b> <span class="sub">מסרבות, והבטחות שעבר מועדן</span>
-   ${stuck.map(c => `<div class="sub" style="margin-top:6px"><b>${esc(c.name)}</b> · ${ils(c.total)} · ${esc(c.status)} · ${esc(c.refusal_reason || "")}</div>`).join("") || '<div class="sub">אין.</div>'}</div>`;
-  $("#asAgent").onclick = () => { ADMIN_AS_AGENT = true; TAB = "today"; render(); };
+  <div class="card"><b>תשלומים אחרונים</b><table class="t"><tr><th>תאריך</th><th>לקוח</th><th>סכום</th><th>עמלה</th><th></th></tr>
+   ${(payments || []).map(p => `<tr><td>${d2(p.paid_at)}</td><td>${esc(name(p.phone))}</td><td>${ils(p.amount)}</td><td>${ils(p.commission)}</td><td class="sub">${p.refunded ? "הוחזר / קוזז" : p.commissionable ? "" : "בלי עמלה"}</td></tr>`).join("") || '<tr><td colspan="5" class="sub">—</td></tr>'}</table></div>
+  <div class="card"><b>דורשים תשומת לב</b> <span class="sub">מסרבות, הבטחות שעברו, ותיקים שתקועים יותר מיומיים</span>
+   ${stuck.map(c => `<div class="ev"><b>${esc(c.name)}</b> · ${ils(due(c))} · ${esc(c.status)} · ${esc(nextAction(c).label)} ${c.refusal_reason ? "· " + esc(c.refusal_reason) : ""}</div>`).join("") || '<div class="sub">אין.</div>'}</div>
+  </div><div>
+  <div class="card"><b>פעילות אחרונה</b>${(ev || []).map(e => `<div class="ev"><b>${esc(name(e.phone))}</b> · ${esc(e.status || "")} · ${esc(e.note || "")}<div class="sub">${dt2(e.at)} · ${esc(e.actor || "מערכת")}</div></div>`).join("")}</div>
+  </div></div>`;
   $("#view").querySelectorAll("button[data-mo]").forEach(b => b.onclick = async () => {
     const ref = prompt("אסמכתא לתשלום לעובד (לא חובה)") || null;
     const { error } = await sb.rpc("coll_mark_payout", { p_month: b.dataset.mo, p_ref: ref });
