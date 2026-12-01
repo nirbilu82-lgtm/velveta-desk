@@ -107,6 +107,7 @@ ${link(c)}
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { $("#login").classList.remove("hide"); return; }
+  if (location.hash) history.replaceState(null, "", location.pathname);
   $("#out").classList.remove("hide");
   const email = session.user.email;
   const { data: acc } = await sb.from("coll_access").select("role,name").eq("email", email).maybeSingle();
@@ -123,7 +124,13 @@ $("#send").onclick = async () => {
   $("#loginMsg").textContent = error ? "לא ניתן לשלוח קישור למייל הזה." : "נשלח. פתחו את המייל ולחצו על הקישור.";
 };
 $("#out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
-sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !ME) location.reload(); });
+let BOOTED = false;
+sb.auth.onAuthStateChange((ev, session) => {
+  // Fires on page load too (session restore / magic-link hash): boot once, never reload (reloading here loops forever).
+  if (session && !BOOTED) { BOOTED = true; setTimeout(boot, 0); }
+  if (!session && ev !== "INITIAL_SESSION") { BOOTED = false; }
+  if (!session && ev === "INITIAL_SESSION") { BOOTED = true; setTimeout(boot, 0); }
+});
 
 // ---------- data ----------
 async function load() {
@@ -236,7 +243,6 @@ async function renderAdmin() {
     toast(error ? "שגיאה" : "סומן כשולם"); renderAdmin();
   });
 }
-boot();
 </script>
 </body>
 </html>
