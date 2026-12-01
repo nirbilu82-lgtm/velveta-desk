@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>דסק גבייה · Velveta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root { --bg:#f7f4ee; --card:#fff; --ink:#2b2724; --mute:#8a7f76; --line:#e7dfcf; --gold:#b8a06a; --ok:#2f7d4f; --warn:#b26a00; --bad:#b3261e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:Heebo, Arial, sans-serif; font-size:15px; }
+header { position:sticky; top:0; z-index:5; background:var(--ink); color:#fff; padding:10px 16px; display:flex; align-items:center; gap:12px; }
+header b { font-size:18px; letter-spacing:1px; }
+header .sp { flex:1; }
+header button { background:transparent; color:#fff; border:1px solid #ffffff55; }
+main { max-width:1100px; margin:0 auto; padding:16px; }
+button, select, input, textarea { font:inherit; }
+button { cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; }
+button.pri { background:var(--ink); color:#fff; border-color:var(--ink); }
+input, select, textarea { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff; width:100%; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+.kpi .n { font-size:24px; font-weight:800; }
+.kpi .l { color:var(--mute); font-size:13px; }
+.tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+.tabs button.on { background:var(--ink); color:#fff; }
+.list .it { display:grid; grid-template-columns:1fr auto; gap:4px 10px; padding:10px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
+.list .it:hover { background:#fbf8f1; }
+.list .nm { font-weight:700; }
+.sub { color:var(--mute); font-size:13px; }
+.amt { font-weight:800; }
+.pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:20px; background:#efe8d8; }
+.pill.מסרב { background:#f8dcd9; color:var(--bad); } .pill.הבטיח { background:#fff0d6; color:var(--warn); }
+.pill.שולם { background:#dcefe3; color:var(--ok); } .pill.today { background:var(--ink); color:#fff; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:760px){ .grid2 { grid-template-columns:1fr; } .list .it { grid-template-columns:1fr; } }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:right; border-bottom:1px solid var(--line); padding:6px 4px; vertical-align:top; }
+th { color:var(--mute); font-weight:500; }
+.msg { white-space:pre-wrap; background:#fbf8f1; border:1px dashed var(--line); border-radius:8px; padding:10px; font-size:14px; }
+.ltr { direction:ltr; unicode-bidi:embed; }
+.hide { display:none !important; }
+#toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:20px; opacity:0; transition:.2s; }
+#toast.on { opacity:1; }
+.login { max-width:380px; margin:60px auto; }
+</style>
+</head>
+<body>
+<header><b>VELVETA</b><span>דסק גבייה</span><span class="sp"></span><span id="who" class="sub" style="color:#ddd"></span><button id="out" class="hide">יציאה</button></header>
+<main>
+  <section id="login" class="card login hide">
+    <h2 style="margin-top:0">כניסה</h2>
+    <p class="sub">מקלידים את המייל, ומקבלים קישור כניסה למייל.</p>
+    <input id="email" type="email" placeholder="המייל שלך" class="ltr" style="text-align:right">
+    <div class="row" style="margin-top:10px"><button class="pri" id="send">שלחו לי קישור כניסה</button></div>
+    <p id="loginMsg" class="sub"></p>
+  </section>
+  <section id="denied" class="card hide"><b>אין לך הרשאה לדסק הזה.</b> <span class="sub">פנה לניר.</span></section>
+
+  <section id="app" class="hide">
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+  </section>
+</main>
+<div id="toast"></div>
+<script>
+const SUPABASE_URL = "https://pmlwyqxrgtpkjgdxsung.supabase.co";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBtbHd5cXhyZ3Rwa2pnZHhzdW5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMDA1NTAsImV4cCI6MjExMTY3NjU1MH0.sjjASSwk2OAvKUXyNDdVBUUvvJ4GoxLtOXbyzZmHlr0";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ils = n => "₪" + Number(n || 0).toLocaleString("he-IL", {minimumFractionDigits:2, maximumFractionDigits:2});
+const d2 = s => s ? new Date(s).toLocaleDateString("he-IL", {timeZone:"Asia/Jerusalem"}) : "";
+const todayIL = () => new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Jerusalem"});
+const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); setTimeout(() => e.classList.remove("on"), 1800); };
+const STATUSES = ["חדש","נשלחה הודעה","בתהליך","מסרב","הבטיח לשלם","בוצע – ממתין לאימות","נשלח מכתב התראה","סגור"];
+let ME = null, CASES = [], TAB = "today", Q = "", ADMIN_AS_AGENT = false;
+
+// ---------- messages (the sequence) ----------
+const first = c => (c.name || "").trim().split(/\s+/)[0] || "";
+const male = c => c.gender === "m";
+const T = (c, f, m) => male(c) ? m : f;
+const orders = c => [...new Set((c.items || []).filter(i => !i.close && i.order).map(i => i.order))].join(", ");
+const link = c => c.payment_link || "(הקישור ייווצר בקרוב)";
+const MSGS = [
+  ["יום 0 · פנייה ראשונה", c => `שלום ${first(c)}, כאן מחלקת הגבייה של Velveta.
+ראינו שההזמנה שלך (${orders(c)}) נשלחה ${T(c,"אלייך","אליך")} ונמסרה, ושהחיוב בוטל מול חברת האשראי בסך ${ils(c.total)}.
+כדי להסדיר את זה, הנה קישור מאובטח לתשלום:
+${link(c)}
+אם לדעתך נפלה טעות, ${T(c,"כתבי","כתוב")} לי כאן ונבדוק.`],
+  ["יום 3 · תזכורת", c => `היי ${first(c)}, ${T(c,"רציתי לוודא שראית","רציתי לוודא שראית")} את ההודעה הקודמת לגבי החוב בסך ${ils(c.total)} על הזמנה ${orders(c)}.
+קישור לתשלום: ${link(c)}
+אם יש שאלה או טענה, אני כאן.`],
+  ["יום 8 · מכתב התראה", c => `${first(c)}, מצורף מכתב התראה רשמי בנוגע לחוב בסך ${ils(c.total)}.
+המועד לתשלום מופיע במכתב. קישור לתשלום: ${link(c)}`],
+  ["11 ימים אחרי המכתב · תזכורת אחרונה", c => `${first(c)}, זו תזכורת אחרונה לפני שהתיק עובר לטיפול משפטי. החוב בסך ${ils(c.total)} עדיין פתוח.
+קישור לתשלום: ${link(c)}`],
+  ["אחרי סירוב · שאלה על הסיבה", c => `${first(c)}, ${T(c,"אשמח להבין","אשמח להבין")} מה קרה. למה בוטל החיוב מול חברת האשראי? המוצר לא ${T(c,"הגיע אלייך","הגיע אליך")}, לא עבד, או שהייתה בעיה אחרת? ככה אוכל לבדוק את זה.`],
+];
+
+// ---------- auth ----------
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $("#login").classList.remove("hide"); return; }
+  $("#out").classList.remove("hide");
+  const email = session.user.email;
+  const { data: acc } = await sb.from("coll_access").select("role,name").eq("email", email).maybeSingle();
+  if (!acc) { $("#denied").classList.remove("hide"); $("#who").textContent = email; return; }
+  ME = { email, ...acc };
+  $("#who").textContent = (acc.name || email) + (acc.role === "admin" ? " · מנהל" : "");
+  $("#app").classList.remove("hide");
+  await load();
+}
+$("#send").onclick = async () => {
+  const email = $("#email").value.trim();
+  if (!email) return;
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+  $("#loginMsg").textContent = error ? "לא ניתן לשלוח קישור למייל הזה." : "נשלח. פתחו את המייל ולחצו על הקישור.";
+};
+$("#out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !ME) location.reload(); });
+
+// ---------- data ----------
+async function load() {
+  const { data, error } = await sb.from("coll_cases").select("*").eq("removed", false).order("total", { ascending: false });
+  if (error) { toast("שגיאה בטעינה"); return; }
+  CASES = data; render();
+}
+const isAdmin = () => ME.role === "admin" && !ADMIN_AS_AGENT;
+const dueToday = c => {
+  const t = todayIL();
+  if (["סגור","שולם – אומת"].includes(c.status)) return false;
+  if (c.status === "חדש") return true;
+  if (c.promise_date && c.promise_date <= t) return true;
+  const last = c.last_action_at ? c.last_action_at.slice(0,10) : null;
+  const days = last ? (new Date(t) - new Date(last)) / 864e5 : 99;
+  if (c.status === "נשלחה הודעה" && days >= 3) return true;
+  if (c.status === "מסרב" && !c.letter_date) return true;
+  if (c.status === "נשלח מכתב התראה" && days >= 11) return true;
+  return false;
+};
+
+function render() {
+  const open = CASES.filter(c => !["סגור","שולם – אומת"].includes(c.status));
+  const paid = CASES.reduce((s, c) => s + Number(c.paid_amount || 0), 0);
+  $("#kpis").innerHTML = [
+    ["תיקים פתוחים", open.length], ["סכום פתוח", ils(open.reduce((s,c)=>s+Number(c.total)-Number(c.paid_amount||0),0))],
+    ["לטפל היום", CASES.filter(dueToday).length], ["נגבה עד היום", ils(paid)],
+  ].map(([l,n]) => `<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const tabs = [["today","לטפל היום"],["all","כל התיקים"],...STATUSES.map(s=>[s,s]),["שולם – אומת","שולם"]];
+  if (ME.role === "admin") tabs.push(["admin", ADMIN_AS_AGENT ? "חזרה למסך מנהל" : "מסך מנהל"]);
+  $("#tabs").innerHTML = tabs.map(([k,l]) => `<button data-t="${esc(k)}" class="${TAB===k?"on":""}">${esc(l)}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { TAB = b.dataset.t; if (TAB === "admin" && ADMIN_AS_AGENT) { ADMIN_AS_AGENT = false; } render(); });
+  if (TAB === "admin" && isAdmin()) return renderAdmin();
+  let list = TAB === "today" ? CASES.filter(dueToday) : TAB === "all" ? CASES : CASES.filter(c => c.status === TAB);
+  if (Q) list = list.filter(c => [c.name, c.phone, c.email, orders(c)].join(" ").toLowerCase().includes(Q.toLowerCase()));
+  $("#view").innerHTML = `<div class="card"><input id="q" placeholder="חיפוש: שם, טלפון, מייל או מספר הזמנה" value="${esc(Q)}"></div>
+    <div class="card list" style="padding:0">${list.map(c => `<div class="it" data-p="${esc(c.phone)}">
+      <div><span class="nm">${esc(c.name || "ללא שם")}</span> ${c.fraud ? '<span class="pill">טענת הונאה</span>' : ""} ${dueToday(c) ? '<span class="pill today">היום</span>' : ""}
+      <div class="sub">${esc("0" + c.phone.slice(3))} · ${esc(orders(c))}${c.promise_date ? " · הבטחה: " + d2(c.promise_date) : ""}</div></div>
+      <div style="text-align:left"><div class="amt">${ils(c.total)}</div><span class="pill ${esc(c.status.split(" ")[0])}">${esc(c.status)}</span></div></div>`).join("") || '<div class="it sub">אין תיקים כאן.</div>'}</div>`;
+  const q = $("#q"); q.oninput = () => { Q = q.value; const pos = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
+  $("#view").querySelectorAll(".it[data-p]").forEach(e => e.onclick = () => openCase(e.dataset.p));
+}
+
+async function openCase(phone) {
+  const c = CASES.find(x => x.phone === phone);
+  const { data: ev } = await sb.from("coll_events").select("*").eq("phone", phone).order("at", { ascending: false });
+  const items = (c.items || []).filter(i => !i.close);
+  $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><button id="back">→ חזרה לרשימה</button></div>
+  <div class="grid2">
+   <div>
+    <div class="card"><div class="row"><h2 style="margin:0">${esc(c.name)}</h2><span class="pill ${esc(c.status.split(" ")[0])}">${esc(c.status)}</span>${c.fraud ? '<span class="pill">טענת הונאה</span>' : ""}</div>
+      <div class="sub" style="margin-top:6px">טלפון: <span class="ltr">${esc("0" + c.phone.slice(3))}</span> · מייל: <span class="ltr">${esc(c.email)}</span><br>כתובת: ${esc(c.address)}</div>
+      <div style="font-size:26px;font-weight:800;margin-top:8px">${ils(c.total)}${Number(c.paid_amount) ? ` <span class="sub">שולם ${ils(c.paid_amount)}</span>` : ""}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="pri" id="cpLink" ${c.payment_link ? "" : "disabled"}>העתק קישור תשלום</button>
+        <button id="dlLetter" ${c.letter_path ? "" : "disabled"}>הורד מכתב התראה${c.letter_date ? " (" + d2(c.letter_date) + ")" : ""}</button>
+      </div></div>
+    <div class="card"><b>ההזמנות שהוכחשו</b><table><tr><th>הזמנה</th><th>מוצרים</th><th>חיוב</th><th>משלוח</th><th>הכחשה</th><th>סכום</th></tr>
+      ${items.map(i => `<tr><td>${esc(i.order)}</td><td>${esc(i.products)}</td><td>${d2(i.charge_day)}<div class="sub">${i.charge_no >= 2 ? "חיוב מנוי " + i.charge_no : "רכישה"}</div></td><td class="ltr">${esc(i.tracking)}<div class="sub">${esc(i.shipped)}</div></td><td>${d2(i.dispute_day)}<div class="sub">${esc(i.claim)}</div></td><td>${ils(i.amount)}</td></tr>`).join("")}</table></div>
+    <div class="card"><b>היסטוריה</b>${(ev || []).map(e => `<div class="sub" style="margin-top:6px">${new Date(e.at).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem"})} · ${esc(e.actor || "מערכת")} · <b>${esc(e.status)}</b> ${esc(e.note || "")}</div>`).join("") || '<div class="sub">אין עדיין פעולות.</div>'}</div>
+   </div>
+   <div>
+    <div class="card"><b>עדכון התיק</b>
+      <label class="sub">סטטוס</label><select id="st">${STATUSES.map(s => `<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select>
+      <div id="reasonBox" class="${c.status==="מסרב"?"":"hide"}"><label class="sub">למה מסרבת? מה קרה, כמה, איך</label><textarea id="reason" rows="3">${esc(c.refusal_reason || "")}</textarea></div>
+      <div id="promBox" class="${c.status==="הבטיח לשלם"?"":"hide"}"><label class="sub">תאריך שהבטיחה לשלם</label><input id="prom" type="date" value="${esc(c.promise_date || "")}"></div>
+      <label class="sub">הערה</label><textarea id="note" rows="2" placeholder="מה נאמר בשיחה / בהודעה"></textarea>
+      <label class="row sub" style="margin-top:6px"><input type="checkbox" id="askL" style="width:auto"> לבקש מכתב התראה מעודכן</label>
+      <div class="row" style="margin-top:10px"><button class="pri" id="save">שמירה</button></div></div>
+    <div class="card"><b>הודעות מוכנות</b><div class="sub">מעתיקים ושולחים מדונדי. אחרי השליחה מעדכנים סטטוס.</div>
+      ${MSGS.map(([t,f],k) => `<div style="margin-top:10px"><div class="row"><b style="font-size:14px">${esc(t)}</b><span style="flex:1"></span><button data-m="${k}">העתק</button></div><div class="msg">${esc(f(c))}</div></div>`).join("")}</div>
+   </div></div>`;
+  $("#back").onclick = render;
+  $("#st").onchange = () => { $("#reasonBox").classList.toggle("hide", $("#st").value !== "מסרב"); $("#promBox").classList.toggle("hide", $("#st").value !== "הבטיח לשלם"); };
+  $("#cpLink").onclick = () => { navigator.clipboard.writeText(c.payment_link); toast("הקישור הועתק"); };
+  $("#dlLetter").onclick = async () => {
+    const { data, error } = await sb.storage.from("coll-letters").createSignedUrl(c.letter_path, 300);
+    if (error) return toast("לא ניתן להוריד"); window.open(data.signedUrl, "_blank");
+  };
+  $("#view").querySelectorAll("button[data-m]").forEach(b => b.onclick = () => { navigator.clipboard.writeText(MSGS[b.dataset.m][1](c)); toast("ההודעה הועתקה"); });
+  $("#save").onclick = async () => {
+    const st = $("#st").value;
+    if (st === "מסרב" && !$("#reason").value.trim()) return toast("כתוב למה היא מסרבת");
+    if (st === "הבטיח לשלם" && !$("#prom").value) return toast("בחר תאריך הבטחה");
+    const { error } = await sb.rpc("coll_set_status", { p_phone: c.phone, p_status: st, p_note: $("#note").value.trim() || null,
+      p_promise: st === "הבטיח לשלם" ? $("#prom").value : null, p_reason: st === "מסרב" ? $("#reason").value.trim() : null, p_ask_letter: $("#askL").checked });
+    if (error) return toast("שגיאה: " + error.message);
+    toast("נשמר"); await load(); openCase(c.phone);
+  };
+  scrollTo(0, 0);
+}
+
+async function renderAdmin() {
+  const [{ data: pay }, { data: payments }] = await Promise.all([
+    sb.from("coll_payroll").select("*").order("month", { ascending: false }),
+    sb.from("coll_payments").select("*").order("paid_at", { ascending: false }).limit(50)]);
+  const stuck = CASES.filter(c => c.status === "מסרב" || (c.promise_date && c.promise_date < todayIL() && c.status === "הבטיח לשלם"));
+  $("#view").innerHTML = `<div class="row" style="margin-bottom:10px"><button id="asAgent">מצב עובד (לראות כמו עמית)</button></div>
+  <div class="card"><b>עמלות לפי חודש</b><table><tr><th>חודש</th><th>תשלומים</th><th>נגבה</th><th>עמלה (20%)</th><th>מועד תשלום</th><th>שולם לעובד</th><th></th></tr>
+   ${(pay || []).map(p => `<tr><td>${esc(p.month)}</td><td>${p.payments}</td><td>${ils(p.collected)}</td><td>${ils(p.commission)}</td><td>${d2(p.pay_day)}</td><td>${p.paid_at ? d2(p.paid_at) : "—"}</td><td>${p.paid_at ? "" : `<button data-mo="${esc(p.month)}">סמן כשולם</button>`}</td></tr>`).join("") || '<tr><td colspan="7" class="sub">אין עדיין תשלומים.</td></tr>'}</table></div>
+  <div class="card"><b>תשלומים אחרונים</b><table><tr><th>תאריך</th><th>טלפון</th><th>סכום</th><th>עמלה</th><th>הערה</th></tr>
+   ${(payments || []).map(p => `<tr><td>${d2(p.paid_at)}</td><td class="ltr">${esc(p.phone)}</td><td>${ils(p.amount)}</td><td>${ils(p.commission)}</td><td>${p.refunded ? "הוחזר / קוזז" : p.commissionable ? "" : "בלי עמלה"}</td></tr>`).join("") || '<tr><td colspan="5" class="sub">—</td></tr>'}</table></div>
+  <div class="card"><b>דורשים תשומת לב</b> <span class="sub">מסרבות, והבטחות שעבר מועדן</span>
+   ${stuck.map(c => `<div class="sub" style="margin-top:6px"><b>${esc(c.name)}</b> · ${ils(c.total)} · ${esc(c.status)} · ${esc(c.refusal_reason || "")}</div>`).join("") || '<div class="sub">אין.</div>'}</div>`;
+  $("#asAgent").onclick = () => { ADMIN_AS_AGENT = true; TAB = "today"; render(); };
+  $("#view").querySelectorAll("button[data-mo]").forEach(b => b.onclick = async () => {
+    const ref = prompt("אסמכתא לתשלום לעובד (לא חובה)") || null;
+    const { error } = await sb.rpc("coll_mark_payout", { p_month: b.dataset.mo, p_ref: ref });
+    toast(error ? "שגיאה" : "סומן כשולם"); renderAdmin();
+  });
+}
+boot();
+</script>
+</body>
+</html>
