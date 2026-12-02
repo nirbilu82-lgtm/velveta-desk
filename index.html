@@ -75,14 +75,24 @@ table.t { width:100%; border-collapse:collapse; font-size:13px; } table.t th, ta
 </style>
 </head>
 <body>
-<header><b>VELVETA</b><span>דסק גבייה</span><span id="live" class="hide">● מתעדכן בזמן אמת</span><span class="sp"></span><span id="who" class="sub" style="color:#ddd"></span><button id="out" class="hide">יציאה</button></header>
+<header><b>VELVETA</b><span>דסק גבייה</span><span id="live" class="hide">● מתעדכן בזמן אמת</span><span class="sp"></span><span id="who" class="sub" style="color:#ddd"></span><button id="setpw" class="hide">הגדרת סיסמה</button><button id="out" class="hide">יציאה</button></header>
+<div id="pwBox" class="card hide" style="max-width:380px;margin:12px auto">
+  <b>הגדרת סיסמה</b><p class="sub">מעכשיו נכנסים עם המייל והסיסמה הזו.</p>
+  <input id="pw1" type="password" autocomplete="new-password" placeholder="סיסמה חדשה (לפחות 8 תווים)">
+  <input id="pw2" type="password" autocomplete="new-password" placeholder="שוב את הסיסמה" style="margin-top:6px">
+  <div class="row" style="margin-top:8px"><button class="pri" id="pwSave">שמירה</button></div></div>
 <main>
   <section id="login" class="card login hide">
     <h2 style="margin-top:0">כניסה</h2>
-    <p class="sub">מקלידים את המייל, ומקבלים קישור כניסה למייל.</p>
-    <input id="email" type="email" placeholder="המייל שלך" class="ltr" style="text-align:right">
-    <div class="row" style="margin-top:10px"><button class="pri" id="send">שלחו לי קישור כניסה</button></div>
+    <label class="sub">מייל</label>
+    <input id="email" type="email" autocomplete="username" placeholder="המייל שלך" class="ltr" style="text-align:right">
+    <label class="sub" style="display:block;margin-top:8px">סיסמה</label>
+    <input id="pass" type="password" autocomplete="current-password" placeholder="הסיסמה שלך">
+    <div class="row" style="margin-top:10px"><button class="pri big" id="enter">כניסה</button></div>
     <p id="loginMsg" class="sub"></p>
+    <details style="margin-top:10px"><summary class="sub">פעם ראשונה, או שכחתי סיסמה</summary>
+      <p class="sub">נשלח לך קישור כניסה למייל. אחרי שנכנסים לוחצים למעלה על "הגדרת סיסמה", ומאז נכנסים עם מייל וסיסמה.</p>
+      <button id="send">שלחו לי קישור כניסה למייל</button></details>
   </section>
   <section id="denied" class="card hide"><b>אין לך הרשאה לדסק הזה.</b> <span class="sub">פנה לניר.</span></section>
   <section id="app" class="hide">
@@ -157,7 +167,7 @@ async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { $("#login").classList.remove("hide"); return; }
   if (location.hash) history.replaceState(null, "", location.pathname);
-  $("#out").classList.remove("hide");
+  $("#out").classList.remove("hide"); $("#setpw").classList.remove("hide");
   const email = session.user.email;
   const { data: acc } = await sb.from("coll_access").select("role,name").eq("email", email).maybeSingle();
   if (!acc) { $("#denied").classList.remove("hide"); $("#who").textContent = email; return; }
@@ -166,8 +176,25 @@ async function boot() {
   $("#app").classList.remove("hide");
   await load(); live();
 }
+$("#enter").onclick = async () => {
+  const email = $("#email").value.trim(), password = $("#pass").value;
+  if (!email || !password) return ($("#loginMsg").textContent = "צריך מייל וסיסמה.");
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) return ($("#loginMsg").textContent = "המייל או הסיסמה לא נכונים. אם עוד לא הגדרת סיסמה, פתח \"פעם ראשונה\" למטה.");
+  location.reload();
+};
+$("#pass").onkeydown = e => { if (e.key === "Enter") $("#enter").click(); };
+$("#setpw").onclick = () => $("#pwBox").classList.toggle("hide");
+$("#pwSave").onclick = async () => {
+  const a = $("#pw1").value, b = $("#pw2").value;
+  if (a.length < 8) return toast("לפחות 8 תווים");
+  if (a !== b) return toast("הסיסמאות לא זהות");
+  const { error } = await sb.auth.updateUser({ password: a });
+  if (error) return toast("שגיאה: " + error.message);
+  $("#pw1").value = $("#pw2").value = ""; $("#pwBox").classList.add("hide"); toast("הסיסמה נשמרה ✓");
+};
 $("#send").onclick = async () => {
-  const email = $("#email").value.trim(); if (!email) return;
+  const email = $("#email").value.trim(); if (!email) return ($("#loginMsg").textContent = "הקלד קודם את המייל למעלה.");
   const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
   $("#loginMsg").textContent = error ? (error.status === 429 ? "נשלחו יותר מדי קישורים. נסו שוב בעוד שעה." : "לא ניתן לשלוח קישור למייל הזה.") : "נשלח. פתחו את המייל ולחצו על הקישור.";
 };
