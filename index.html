@@ -126,19 +126,18 @@ const T = (c, f, m) => c.gender === "m" ? m : f;
 const orders = c => [...new Set((c.items || []).filter(i => !i.close && i.order).map(i => i.order))].join(", ");
 const due = c => Number(c.total) - Number(c.paid_amount || 0);
 const link = c => c.payment_link || "(הקישור ייווצר בקרוב)";
-// Sequence (the user's, 2026-12-02): open straight with the demand letter + payment link, then two reminders.
-const deadline = c => c.letter_date ? d2(addDays(c.letter_date, 14)) : "";
 const STEPS = {
-  letter:   { n: 1, t: "מכתב התראה", msg: c => `שלום ${first(c)}, מדבר עמית, אחראי הגבייה בחברת Velveta.
-${T(c,"פנייתי אלייך","פנייתי אליך")} בנוגע להזמנה ${orders(c)}, שנשלחה ${T(c,"אלייך","אליך")} ונמסרה, ושהחיוב עליה בסך ${ils(due(c))} בוטל מול חברת האשראי.
-מצורף מכתב התראה רשמי לפני נקיטת הליכים משפטיים. בתחתית המכתב יש קישור מאובטח להסדרת התשלום, וגם כאן:
+  first:    { n: 1, t: "פנייה ראשונה", msg: c => `שלום ${first(c)}, כאן מחלקת הגבייה של Velveta.
+ראינו שההזמנה שלך (${orders(c)}) נשלחה ${T(c,"אלייך","אליך")} ונמסרה, ושהחיוב בוטל מול חברת האשראי בסך ${ils(due(c))}.
+כדי להסדיר את זה, הנה קישור מאובטח לתשלום:
 ${link(c)}
-המועד האחרון לתשלום: ${deadline(c)}.
-${T(c,"אבקש לאשר","אבקש לאשר")} שהמכתב התקבל. אני ממתין לתשובתך.` },
-  reminder: { n: 2, t: "תזכורת", msg: c => `${first(c)}, כאן עמית מ-Velveta. ${T(c,"רציתי לוודא שקיבלת","רציתי לוודא שקיבלת")} את מכתב ההתראה בנוגע לחוב בסך ${ils(due(c))}.
+אם לדעתך נפלה טעות, ${T(c,"כתבי","כתוב")} לי כאן ונבדוק.` },
+  reminder: { n: 2, t: "תזכורת", msg: c => `היי ${first(c)}, רציתי לוודא שראית את ההודעה הקודמת לגבי החוב בסך ${ils(due(c))} על הזמנה ${orders(c)}.
 קישור לתשלום: ${link(c)}
-המועד האחרון לתשלום: ${deadline(c)}.` },
-  final:    { n: 3, t: "תזכורת אחרונה", msg: c => `${first(c)}, זו תזכורת אחרונה. החוב בסך ${ils(due(c))} עדיין פתוח, והמועד האחרון לתשלום הוא ${deadline(c)}. לאחר מכן התיק יועבר לטיפול משפטי.
+אם יש שאלה או טענה, אני כאן.` },
+  letter:   { n: 3, t: "מכתב התראה", msg: c => `${first(c)}, מצורף מכתב התראה רשמי בנוגע לחוב בסך ${ils(due(c))}.
+המועד לתשלום מופיע במכתב. קישור לתשלום: ${link(c)}` },
+  final:    { n: 4, t: "תזכורת אחרונה", msg: c => `${first(c)}, זו תזכורת אחרונה לפני שהתיק עובר לטיפול משפטי. החוב בסך ${ils(due(c))} עדיין פתוח.
 קישור לתשלום: ${link(c)}` },
 };
 const ASK_REASON = c => `${first(c)}, אשמח להבין מה קרה. למה בוטל החיוב מול חברת האשראי? המוצר לא ${T(c,"הגיע אלייך","הגיע אליך")}, לא עבד, או שהייתה בעיה אחרת? ככה אוכל לבדוק את זה.`;
@@ -149,11 +148,13 @@ function nextAction(c) {
   if (c.status === "שולם – אומת") return { label: "שולם ✓", when: null };
   if (c.status === "סגור") return { label: "סגור", when: null };
   if (c.status === "בוצע – ממתין לאימות") return { label: "ממתין לאימות התשלום (אוטומטי)", when: null };
-  if (!c.letter_sent_at) return { label: "לשלוח מכתב התראה", when: t, step: "letter" };
   if (c.status === "הבטיח לשלם" && c.promise_date) return { label: "לבדוק אם שילמה", when: c.promise_date, step: c.promise_date <= t ? "reminder" : null };
-  if (!c.reminder_sent_at) return { label: "לשלוח תזכורת", when: addDays(c.letter_sent_at, 5), step: "reminder" };
+  if (!c.first_sent_at) return { label: "לשלוח פנייה ראשונה", when: t, step: "first" };
+  if (c.status === "מסרב" && !c.letter_sent_at) return { label: "לשלוח מכתב התראה", when: t, step: "letter" };
+  if (!c.reminder_sent_at && !c.letter_sent_at) return { label: "לשלוח תזכורת", when: addDays(c.first_sent_at, 3), step: "reminder" };
+  if (!c.letter_sent_at) return { label: "לשלוח מכתב התראה", when: addDays(c.first_sent_at, 8), step: "letter" };
   if (!c.final_sent_at) return { label: "לשלוח תזכורת אחרונה", when: addDays(c.letter_sent_at, 11), step: "final" };
-  return { label: "המועד עבר: לסגור / להעביר לניר", when: addDays(c.letter_sent_at, 15) };
+  return { label: "לסגור / להעביר לניר", when: addDays(c.letter_sent_at, 14) };
 }
 const isDue = c => { const a = nextAction(c); return a.when && a.when <= TODAY(); };
 const whenTxt = a => !a.when ? "" : a.when < TODAY() ? `<span class="late">באיחור · ${d2(a.when)}</span>` : a.when === TODAY() ? `<span class="today">היום</span>` : `<span class="sub">${d2(a.when)}</span>`;
@@ -234,8 +235,8 @@ function kpis() {
 }
 const CHIPS = [
   ["today", "לטפל היום", c => isDue(c)],
-  ["new", "עוד לא נשלח מכתב", c => !c.letter_sent_at && !DONE.includes(c.status)],
-  ["wait", "ממתינים לתשובה", c => c.letter_sent_at && !isDue(c) && !DONE.includes(c.status) && !["מסרב","הבטיח לשלם"].includes(c.status)],
+  ["new", "עוד לא פנינו", c => !c.first_sent_at && !DONE.includes(c.status)],
+  ["wait", "ממתינים לתשובה", c => c.first_sent_at && !isDue(c) && !DONE.includes(c.status) && !["מסרב","הבטיח לשלם"].includes(c.status)],
   ["refuse", "מסרבים", c => c.status === "מסרב"],
   ["promise", "הבטיחו לשלם", c => c.status === "הבטיח לשלם"],
   ["paid", "שילמו", c => c.status === "שולם – אומת" || c.status === "בוצע – ממתין לאימות"],
@@ -280,7 +281,7 @@ function openCase(phone, keepScroll) {
     <div class="card">
       <div class="row"><h2 style="margin:0">${esc(c.name)}</h2>${pill(c.status)}${c.fraud ? '<span class="pill">טענת הונאה</span>' : ""}<span class="sp"></span><span style="font-size:24px;font-weight:800">${ils(due(c))}</span></div>
       <div class="sub" style="margin-top:4px">טלפון: <span class="ltr">${esc("0" + c.phone.slice(3))}</span> · <span class="ltr">${esc(c.email)}</span> · ${esc(c.address)}</div>
-      <div class="steps" style="grid-template-columns:repeat(3,1fr)">${Object.entries(STEPS).map(([k,s]) => `<div class="step ${c[k+"_sent_at"] ? "done" : a.step === k ? "cur" : ""}"><b>${s.n}. ${s.t}</b>${c[k+"_sent_at"] ? "✓ " + dt2(c[k+"_sent_at"]) : a.step === k ? (a.when <= TODAY() ? "עכשיו" : d2(a.when)) : "—"}</div>`).join("")}</div>
+      <div class="steps">${Object.entries(STEPS).map(([k,s]) => `<div class="step ${c[k+"_sent_at"] ? "done" : a.step === k ? "cur" : ""}"><b>${s.n}. ${s.t}</b>${c[k+"_sent_at"] ? "✓ " + dt2(c[k+"_sent_at"]) : a.step === k ? (a.when <= TODAY() ? "עכשיו" : d2(a.when)) : "—"}</div>`).join("")}</div>
     </div>
     <div class="card nextbox">
       <div class="row"><b style="font-size:17px">הפעולה הבאה: ${esc(a.label)}</b><span class="sp"></span>${whenTxt(a)}</div>
