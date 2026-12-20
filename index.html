@@ -94,6 +94,12 @@ table.t { width:100%; border-collapse:collapse; font-size:13px; } table.t th, ta
       <p class="sub">נשלח לך קישור כניסה למייל. אחרי שנכנסים לוחצים למעלה על "הגדרת סיסמה", ומאז נכנסים עם מייל וסיסמה.</p>
       <button id="send">שלחו לי קישור כניסה למייל</button></details>
   </section>
+  <section id="linkIn" class="card login hide">
+    <h2 style="margin-top:0">כניסה עם קישור</h2>
+    <p class="sub">לחץ כדי להיכנס. אחרי הכניסה תגדיר סיסמה, ומאז נכנסים עם מייל וסיסמה.</p>
+    <div class="row" style="margin-top:10px"><button class="pri big" id="linkGo">כניסה למערכת</button></div>
+    <p id="linkMsg" class="sub"></p>
+  </section>
   <section id="denied" class="card hide"><b>אין לך הרשאה לדסק הזה.</b> <span class="sub">פנה לניר.</span></section>
   <section id="app" class="hide">
     <div class="kpis" id="kpis"></div>
@@ -165,7 +171,11 @@ const dots = c => { const a = nextAction(c); return `<div class="dots">${Object.
 // ---------- auth ----------
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
+  const TH = new URLSearchParams(location.search).get("th");
+  if (!session && TH) { $("#linkIn").classList.remove("hide"); return; }
   if (!session) { $("#login").classList.remove("hide"); return; }
+  if (TH) history.replaceState(null, "", location.pathname);
+  if (sessionStorage.getItem("needpw")) { sessionStorage.removeItem("needpw"); $("#pwBox").classList.remove("hide"); }
   if (location.hash) history.replaceState(null, "", location.pathname);
   $("#out").classList.remove("hide"); $("#setpw").classList.remove("hide");
   const email = session.user.email;
@@ -197,6 +207,14 @@ $("#send").onclick = async () => {
   const email = $("#email").value.trim(); if (!email) return ($("#loginMsg").textContent = "הקלד קודם את המייל למעלה.");
   const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
   $("#loginMsg").textContent = error ? (error.status === 429 ? "נשלחו יותר מדי קישורים. נסו שוב בעוד שעה." : "לא ניתן לשלוח קישור למייל הזה.") : "נשלח. פתחו את המייל ולחצו על הקישור.";
+};
+$("#linkGo").onclick = async () => {
+  const token_hash = new URLSearchParams(location.search).get("th");
+  $("#linkGo").disabled = true; $("#linkMsg").textContent = "נכנס...";
+  const { error } = await sb.auth.verifyOtp({ token_hash, type: "magiclink" });
+  if (error) { $("#linkGo").disabled = false; $("#linkMsg").textContent = "הקישור כבר לא תקף. בקש מניר קישור חדש."; return; }
+  sessionStorage.setItem("needpw", "1");
+  location.replace(location.pathname);
 };
 $("#out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 let BOOTED = false;
